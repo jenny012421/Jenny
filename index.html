@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emoji Puzzle Game</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    margin-top: 60px;
+    background: rgba(255,255,255,0.1);
+    padding: 30px;
+    border-radius: 15px;
+    width: 380px;
+    margin-left: auto;
+    margin-right: auto;
+    backdrop-filter: blur(10px);
+}
+
+h1 {
+    margin-bottom: 20px;
+}
+
+.level-buttons button {
+    margin: 5px;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.easy { background: #2ecc71; }
+.medium { background: #f39c12; }
+.hard { background: #e74c3c; }
+
+.emoji {
+    font-size: 42px;
+    margin: 20px 0;
+}
+
+input {
+    padding: 10px;
+    width: 80%;
+    border-radius: 8px;
+    border: none;
+    font-size: 16px;
+    text-align: center;
+}
+
+button.submit {
+    margin-top: 10px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #333;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.result {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.score {
+    margin-top: 10px;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Emoji Puzzle Game 😄</h1>
+
+<div class="level-buttons">
+    <button class="easy" onclick="startGame('easy')">Easy</button>
+    <button class="medium" onclick="startGame('medium')">Medium</button>
+    <button class="hard" onclick="startGame('hard')">Hard</button>
+</div>
+
+<div id="gameArea" class="hidden">
+    <div class="emoji" id="emojiPuzzle"></div>
+    <input type="text" id="answer" placeholder="Type your answer">
+    <br>
+    <button class="submit" onclick="checkAnswer()">Submit</button>
+    <div class="result" id="result"></div>
+    <div class="score">Score: <span id="score">0</span></div>
+</div>
+
+</div>
+
+<script>
+const puzzles = {
+easy: [
+{ question: "🥵 + 🐶", answer: "hotdog" },
+{ question: "🌞 + 🌻", answer: "sunflower" },
+{ question: "🐱 + 🐟", answer: "catfish" },
+{ question: "🍎 + 🥧", answer: "applepie" },
+{ question: "❄️ + ⛄", answer: "snowman" },
+{ question: "🐶 + 🏠", answer: "doghouse" },
+{ question: "🍌 + 🍞", answer: "bananabread" },
+{ question: "🍫 + 🥛", answer: "chocolatemilk" },
+{ question: "🐔 + 🥚", answer: "egg" },
+{ question: "🌧️ + ☔", answer: "rainyday" },
+{ question: "🔥 + 🚒", answer: "firetruck" },
+{ question: "🍔 + 🍟", answer: "fastfood" },
+{ question: "🍕 + 🧀", answer: "pizza" },
+{ question: "🌊 + 🏖️", answer: "beach" },
+{ question: "🎂 + 🎉", answer: "birthday" },
+{ question: "🎄 + 🎁", answer: "christmas" },
+{ question: "🎃 + 👻", answer: "halloween" },
+{ question: "🍿 + 🎬", answer: "movie" },
+{ question: "⚽ + 🥅", answer: "soccer" },
+{ question: "🏀 + 🏆", answer: "basketball" },
+{ question: "🐝 + 🍯", answer: "honeybee" },
+{ question: "🐮 + 🥛", answer: "milk" },
+{ question: "🐷 + 🥓", answer: "bacon" },
+{ question: "🐑 + 🧶", answer: "wool" },
+{ question: "🌈 + ☀️", answer: "rainbow" },
+{ question: "🌙 + ⭐", answer: "night" },
+{ question: "☀️ + 🕶️", answer: "sunglasses" },
+{ question: "🚗 + 🛣️", answer: "roadtrip" },
+{ question: "✈️ + 🌍", answer: "travel" },
+{ question: "📚 + 🏫", answer: "school" },
+{ question: "👶", answer: "baby" },
+{ question: "👮 + 🚓", answer: "policecar" },
+{ question: "👨‍⚕️ + 🏥", answer: "doctor" },
+{ question: "👨‍🍳 + 🍳", answer: "chef" },
+{ question: "🧑‍🌾 + 🌾", answer: "farmer" },
+{ question: "🐟 + 🍟", answer: "fishandchips" },
+{ question: "🌲 + 🎄", answer: "tree" },
+{ question: "🍎 + 🍊", answer: "fruit" },
+{ question: "🐦 + 🏠", answer: "birdhouse" },
+{ question: "🐸 + 👑", answer: "frogprince" },
+{ question: "🌊 + 🏄", answer: "surfing" },
+{ question: "🚲 + 🏞️", answer: "biking" },
+{ question: "📷 + 🌅", answer: "photography" },
+{ question: "🎵 + 🎧", answer: "music" },
+{ question: "💍 + 💒", answer: "wedding" },
+{ question: "🏠 + ❤️", answer: "home" },
+{ question: "🌍 + 🕊️", answer: "peace" },
+{ question: "🧁 + 🎉", answer: "party" },
+{ question: "🚆 + 🎫", answer: "train" },
+{ question: "🍩 + ☕", answer: "breakfast" }
+],
+
+medium: [
+{ question: "🌧️ + 🏹", answer: "rainbow" },
+{ question: "🌙 + 🚶", answer: "moonwalk" },
+{ question: "🐺 + 🌕", answer: "werewolf" },
+{ question: "🕷️ + 🧑", answer: "spiderman" },
+{ question: "🦇 + 🧑", answer: "batman" },
+{ question: "👑 + 🦁", answer: "lionking" },
+{ question: "🚢 + 🧊", answer: "titanic" },
+{ question: "🧙 + 💍", answer: "lordoftherings" },
+{ question: "👻 + 🚫", answer: "ghostbusters" },
+{ question: "🍕 + 🍍", answer: "hawaiianpizza" },
+{ question: "🔥 + 🌋", answer: "eruption" },
+{ question: "🌊 + 🌪️", answer: "hurricane" },
+{ question: "🧛 + 🩸", answer: "vampire" },
+{ question: "🧜‍♀️ + 🌊", answer: "mermaid" },
+{ question: "🐉 + 🔥", answer: "dragon" },
+{ question: "🦈 + 🌊", answer: "shark" },
+{ question: "🐧 + ❄️", answer: "penguin" },
+{ question: "🦁 + 👑", answer: "kinglion" },
+{ question: "💡 + 🧠", answer: "idea" },
+{ question: "💀 + 🏴‍☠️", answer: "pirate" },
+{ question: "🧞 + 🪔", answer: "genie" },
+{ question: "🧙‍♂️ + 🪄", answer: "wizard" },
+{ question: "🦸 + 🌎", answer: "superhero" },
+{ question: "🦹 + 🌎", answer: "villain" },
+{ question: "🎮 + 👾", answer: "videogame" },
+{ question: "💻 + 🌐", answer: "internet" },
+{ question: "📦 + 🚚", answer: "delivery" },
+{ question: "💳 + 🛒", answer: "shopping" },
+{ question: "🚀 + 🌕", answer: "moonmission" },
+{ question: "🌋 + 🌊", answer: "volcano" },
+{ question: "🌅 + 🐓", answer: "sunrise" },
+{ question: "🌇 + 🌆", answer: "sunset" },
+{ question: "🗼 + 🇫🇷", answer: "paris" },
+{ question: "🍕 + 🇮🇹", answer: "italy" },
+{ question: "🍣 + 🇯🇵", answer: "japan" },
+{ question: "🌮 + 🇲🇽", answer: "mexico" },
+{ question: "🍫 + 🇨🇭", answer: "switzerland" },
+{ question: "🦘 + 🇦🇺", answer: "australia" },
+{ question: "🐉 + 🇨🇳", answer: "china" },
+{ question: "🗽 + 🇺🇸", answer: "america" },
+{ question: "🎅 + 🎄", answer: "christmas" },
+{ question: "💘 + 👫", answer: "valentine" },
+{ question: "🎆 + 🇺🇸", answer: "independenceday" },
+{ question: "🏈 + 🏟️", answer: "football" },
+{ question: "🎾 + 🏆", answer: "tennis" },
+{ question: "🥊 + 🏆", answer: "boxing" },
+{ question: "🚴 + 🏁", answer: "cycling" },
+{ question: "🏊 + 🏅", answer: "swimming" },
+{ question: "🎤 + 🎶", answer: "singing" },
+{ question: "📱 + 💬", answer: "texting" }
+],
+
+hard: [
+{ question: "🧠 + 🎓", answer: "education" },
+{ question: "🌍 + ⚖️", answer: "justice" },
+{ question: "💰 + 🏦", answer: "bank" },
+{ question: "⏳ + ⌛", answer: "time" },
+{ question: "🔒 + 🔑", answer: "security" },
+{ question: "📜 + ⚖️", answer: "law" },
+{ question: "🧬 + 🔬", answer: "science" },
+{ question: "🧑‍⚖️ + 🏛️", answer: "judge" },
+{ question: "🏛️ + 🇺🇸", answer: "government" },
+{ question: "📈 + 💹", answer: "economy" },
+{ question: "🌍 + 🌡️", answer: "climatechange" },
+{ question: "⚡ + 🔋", answer: "energy" },
+{ question: "🌐 + 🤝", answer: "globalization" },
+{ question: "📢 + 📰", answer: "news" },
+{ question: "📺 + 🧠", answer: "media" },
+{ question: "🚨 + 🚔", answer: "emergency" },
+{ question: "🧑‍💻 + 💻", answer: "programmer" },
+{ question: "📡 + 🌎", answer: "satellite" },
+{ question: "🛰️ + 🚀", answer: "spacetech" },
+{ question: "🛡️ + ⚔️", answer: "battle" },
+{ question: "🧭 + 🗺️", answer: "navigation" },
+{ question: "🔍 + 🧩", answer: "mystery" },
+{ question: "🧪 + 💥", answer: "experiment" },
+{ question: "📊 + 📉", answer: "statistics" },
+{ question: "🤖 + 🧠", answer: "ai" },
+{ question: "💾 + 🖥️", answer: "data" },
+{ question: "🔐 + 🌐", answer: "cybersecurity" },
+{ question: "🌌 + 🔭", answer: "astronomy" },
+{ question: "⚛️ + 🔬", answer: "physics" },
+{ question: "🧫 + 🔬", answer: "biology" },
+{ question: "🧮 + ➗", answer: "mathematics" },
+{ question: "🏥 + 🚑", answer: "hospital" },
+{ question: "🌊 + 🌡️", answer: "globalwarming" },
+{ question: "📖 + 🕰️", answer: "history" },
+{ question: "🗳️ + 🏛️", answer: "election" },
+{ question: "🛒 + 💲", answer: "commerce" },
+{ question: "🚢 + 🌎", answer: "trade" },
+{ question: "📦 + 🌍", answer: "shipping" },
+{ question: "🎓 + 🏫", answer: "university" },
+{ question: "📲 + 🌐", answer: "socialmedia" },
+{ question: "🎭 + 🎬", answer: "theater" },
+{ question: "🖌️ + 🎨", answer: "art" },
+{ question: "🎼 + 🎻", answer: "orchestra" },
+{ question: "🪐 + 🌌", answer: "space" },
+{ question: "🧾 + 💼", answer: "business" },
+{ question: "🔧 + 🏗️", answer: "engineering" },
+{ question: "📋 + ✔️", answer: "management" },
+{ question: "🧠 + ❤️", answer: "emotion" },
+{ question: "🤝 + 🌍", answer: "cooperation" },
+{ question: "🏃 + 🏆", answer: "competition" }
+]
+};
+
+let currentLevel = "";
+let currentPuzzle;
+let score = 0;
+
+function startGame(level) {
+    currentLevel = level;
+    score = 0;
+    document.getElementById("score").textContent = score;
+    document.getElementById("gameArea").classList.remove("hidden");
+    nextPuzzle();
+}
+
+function nextPuzzle() {
+    const levelPuzzles = puzzles[currentLevel];
+    currentPuzzle = levelPuzzles[Math.floor(Math.random() * levelPuzzles.length)];
+    document.getElementById("emojiPuzzle").textContent = currentPuzzle.question;
+    document.getElementById("result").textContent = "";
+    document.getElementById("answer").value = "";
+}
+
+function checkAnswer() {
+    const userAnswer = document.getElementById("answer").value.toLowerCase().trim();
+
+    if (userAnswer === currentPuzzle.answer) {
+        score++;
+        document.getElementById("score").textContent = score;
+        document.getElementById("result").textContent = "✅ Correct!";
+        setTimeout(nextPuzzle, 800);
+    } else {
+        document.getElementById("result").textContent = "❌ Try Again!";
+    }
+}
+</script>
+
+</body>
+</html>
